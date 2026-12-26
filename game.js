@@ -11,8 +11,13 @@ renderer.toneMappingExposure = 1.02;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x111918);
-scene.fog = new THREE.FogExp2(0x111918, .018);
+scene.background = new THREE.Color(0x0b1110);
+scene.fog = new THREE.FogExp2(0x0d1513, .013);
+
+// Cinematic abandoned-mall atmosphere.
+renderer.outputEncoding = THREE.SRGBColorSpace;
+renderer.shadowMap.autoUpdate = true;
+
 const camera = new THREE.PerspectiveCamera(76, innerWidth/innerHeight, .08, 100);
 camera.rotation.order = 'YXZ';
 const player = new THREE.Group();
@@ -53,19 +58,32 @@ function makeCanvasTexture(draw,w=512,h=512,repeatX=1,repeatY=1){
 }
 const tileTexture=makeCanvasTexture((c,w,h)=>{
   c.fillStyle='#656661';c.fillRect(0,0,w,h);
-  for(let i=0;i<15000;i++){const v=80+Math.random()*55;c.fillStyle=`rgba(${v},${v},${v-4},${Math.random()*.13})`;c.fillRect(Math.random()*w,Math.random()*h,Math.random()*5+1,Math.random()*5+1)}
+  for(let i=0;i<22000;i++){const v=55+Math.random()*75;c.fillStyle=`rgba(${v},${v},${v-5},${Math.random()*.16})`;c.fillRect(Math.random()*w,Math.random()*h,Math.random()*7+1,Math.random()*7+1)}
+  // Mineral stains and damp tracked paths.
+  for(let i=0;i<34;i++){const x=Math.random()*w,y=Math.random()*h,r=12+Math.random()*80;const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(29,34,31,.28)');g.addColorStop(.5,'rgba(49,53,47,.13)');g.addColorStop(1,'rgba(49,53,47,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
   c.strokeStyle='#303632';c.lineWidth=4;
   for(let x=0;x<=w;x+=64){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
   for(let y=0;y<=h;y+=64){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
   c.strokeStyle='#99998d';c.lineWidth=1;for(let y=3;y<h;y+=64){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
 },512,512,5,13);
-const tileMat=new THREE.MeshStandardMaterial({map:tileTexture,roughness:.34,metalness:.05});
+const tileMat=new THREE.MeshStandardMaterial({map:tileTexture,roughness:.28,metalness:.08});
+const wetPatchMat=new THREE.MeshStandardMaterial({color:0x6a7069,roughness:.12,metalness:.12,transparent:true,opacity:.55});
 const ceilingMat=mat(0x373c39,.91);
 const shadowMat=new THREE.MeshStandardMaterial({color:0x282c29,roughness:.95});
 
-scene.add(new THREE.HemisphereLight(0x84918a,0x25211b,.36));
-const ambient=new THREE.AmbientLight(0xb0ad9f,.19);scene.add(ambient);
-const moon=new THREE.DirectionalLight(0xc3d0c9,.3);moon.position.set(-8,14,20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-30;moon.shadow.camera.right=30;moon.shadow.camera.top=40;moon.shadow.camera.bottom=-40;scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x7e948c,0x1d1813,.44));
+const ambient=new THREE.AmbientLight(0xaeb6ac,.14);scene.add(ambient);
+const moon=new THREE.DirectionalLight(0xbad1ca,.38);moon.position.set(-12,18,24);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.camera.left=-32;moon.shadow.camera.right=32;moon.shadow.camera.top=40;moon.shadow.camera.bottom=-40;moon.shadow.bias=-.0002;scene.add(moon);
+
+// Dust particles catch the flashlight and fluorescents.
+const dustCount=mobile?350:850;
+const dustPositions=new Float32Array(dustCount*3);
+for(let i=0;i<dustCount;i++){dustPositions[i*3]=(Math.random()-.5)*27;dustPositions[i*3+1]=.25+Math.random()*4.7;dustPositions[i*3+2]=(Math.random()-.5)*67}
+const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd8d2b7,size:.018,transparent:true,opacity:.36,depthWrite:false,sizeAttenuation:true}));scene.add(dust);
+
+// Soft low fog banks add depth without hiding the route.
+for(let i=0;i<10;i++){const z=-31+i*7;const fogBank=new THREE.Mesh(new THREE.PlaneGeometry(18,1.4),new THREE.MeshBasicMaterial({color:0x8fa29b,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide}));fogBank.position.set((i%2?-1:1)*2,.72,z);fogBank.rotation.x=-Math.PI/2;scene.add(fogBank)}
 
 // Long, abandoned department-store concourse.
 box(scene,0,-.28,-1,29,.55,72,tileMat,false,true);
@@ -118,6 +136,11 @@ for(let z=-29;z<=27;z+=14){
   box(scene,x,2.62,z,.65,5.15,.78,mat(0x65665d));box(scene,x,4.8,z,.86,.18,.98,mat(0x292e2b));box(scene,x,.2,z,.82,.28,.96,mat(0x77766b));
  }
 }
+
+// Water damage, peeled paint, overgrowth, and damp utility decals.
+for(let i=0;i<16;i++){const patch=new THREE.Mesh(new THREE.CircleGeometry(.45+Math.random()*1.15,16),wetPatchMat);patch.rotation.x=-Math.PI/2;patch.position.set((Math.random()-.5)*20,.018,(Math.random()-.5)*54);patch.scale.y=.35+Math.random()*1.1;scene.add(patch)}
+for(const side of [-1,1]){for(let i=0;i<12;i++){const z=-30+i*5.2;const stainMat=new THREE.MeshBasicMaterial({color:i%3===0?0x182019:0x29281f,transparent:true,opacity:.23,depthWrite:false});const stain=new THREE.Mesh(new THREE.PlaneGeometry(.75+Math.random()*1.2,1.4+Math.random()*3),stainMat);stain.position.set(side*13.68,1+Math.random()*2.2,z+(Math.random()-.5)*2);stain.rotation.y=side<0?Math.PI/2:-Math.PI/2;scene.add(stain)}}
+for(let i=0;i<38;i++){const side=i%2?-13.55:13.55;const vine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.35+Math.random()*1.0,5),new THREE.MeshStandardMaterial({color:0x263629,roughness:.95}));vine.position.set(side+(Math.random()-.5)*.35,4.85-Math.random()*2.5,-31+i*1.7);vine.rotation.z=(side>0?-1:1)*(.05+Math.random()*.12);scene.add(vine)}
 function sign(text,x,y,z,rotation=0){
  const tex=makeCanvasTexture((c,w,h)=>{c.fillStyle='#25312e';c.fillRect(0,0,w,h);c.fillStyle='#c7b58c';c.font='bold 27px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h/2);},256,64);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.58),new THREE.MeshStandardMaterial({map:tex,roughness:.5,emissive:0x17201c,emissiveIntensity:.3}));m.position.set(x,y,z);m.rotation.y=rotation;scene.add(m);
@@ -463,6 +486,10 @@ function animate(){
     if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.classList.remove('show')}
     const flicker=elapsed+Math.sin(elapsed*5)*.11;
     lamps.forEach(({light,base,seed})=>{light.intensity=Math.random()<.008?base*.12:base*(.92+.08*Math.sin(flicker*8+seed))});
+    dust.rotation.y=elapsed*.008;
+    const dustAttribute=dust.geometry.attributes.position;
+    for(let i=0;i<dustAttribute.count;i+=7){dustAttribute.array[i*3+1]+=Math.sin(elapsed*.35+i)*.0007}
+    dustAttribute.needsUpdate=true;
   }
   renderer.render(scene,camera);
 }
