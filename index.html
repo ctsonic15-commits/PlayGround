@@ -1,240 +1,60 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#050607" />
-    <meta name="description" content="AFTER HOURS — a first-person survival horror game set in the abandoned Meridian Mall." />
-    <title>AFTER HOURS — Meridian Mall</title>
-  </head>
-  <body class="title">
-    <div id="app">
-      <canvas id="game" aria-label="Game viewport"></canvas>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b0d" />
+  <title>AFTER HOURS — Mall of the Hollow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="First person horror game"></canvas>
+    <div class="film-grain"></div><div class="vignette"></div>
 
-      <!-- ============================== HUD ============================== -->
-      <div id="hud" class="hidden" aria-live="off">
-        <div id="hud-fade">
-          <header id="hud-top">
-            <div id="objective-panel">
-              <div class="objective-head">
-                <span class="kicker">CURRENT OBJECTIVE</span>
-                <span id="objective-step">STEP 01 / 06</span>
-              </div>
-              <div id="objective-title">Find the Brass Key</div>
-              <div id="objective-hint">Search the Food Court on the east side of the concourse.</div>
-              <div id="objective-pips" aria-hidden="true">
-                <i></i><i></i><i></i><i></i><i></i><i></i>
-              </div>
-            </div>
-
-            <div id="compass-wrap" aria-hidden="true">
-              <div id="compass">
-                <div class="compass-line"></div>
-                <div id="compass-marker">
-                  <svg viewBox="0 0 24 24"><path d="M12 2.5 19 20l-7-4.2L5 20 12 2.5Z"/></svg>
-                </div>
-                <div class="compass-center"></div>
-              </div>
-              <div id="compass-label">FOOD COURT · 18m</div>
-            </div>
-
-            <div id="top-actions">
-              <button id="mute-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound (M)">
-                <svg viewBox="0 0 24 24" id="mute-icon"><path d="M4 9v6h4l5 4V5L8 9H4Zm11.5 3a4.5 4.5 0 0 0-2-3.74v7.48A4.5 4.5 0 0 0 15.5 12Zm-2-8.6v2.06a7 7 0 0 1 0 13.08v2.06a9 9 0 0 0 0-17.2Z"/></svg>
-              </button>
-              <button id="pause-btn-top" class="icon-btn" type="button" aria-label="Pause game" title="Pause (Esc / P)">
-                <svg viewBox="0 0 24 24"><path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z"/></svg>
-              </button>
-            </div>
-          </header>
-
-          <div id="location-tag"><span class="live-dot"></span><span id="location-name">SOUTH ENTRANCE · MAIN CONCOURSE</span></div>
-
-          <div id="danger-banner" role="status">
-            <span class="danger-pip"></span>
-            <span id="danger-text">IT SEES YOU — RUN</span>
-            <span class="danger-pip"></span>
-          </div>
-
-          <div id="inventory" aria-label="Inventory">
-            <div class="inv-slot" data-item="brassKey">
-              <svg viewBox="0 0 24 24"><path d="M14.5 3a6.5 6.5 0 0 0-6.1 8.75L3 17.15V21h3.85l1.2-1.2v-2.1h2.1l1.15-1.15A6.5 6.5 0 1 0 14.5 3Zm1.75 6.5a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5Z"/></svg>
-              <div><b>BRASS KEY</b><span>Staff doors</span></div>
-            </div>
-            <div class="inv-slot" data-item="fuse">
-              <svg viewBox="0 0 24 24"><path d="M7 3h10v4h2v10h-2v4H7v-4H5V7h2V3Zm2 2v14h6V5H9Zm1 3h4v3h-1.2v2H11v-2H10V8Z"/></svg>
-              <div><b>FUSE</b><span>30A ceramic</span></div>
-            </div>
-            <div class="inv-slot" data-item="exitKey">
-              <svg viewBox="0 0 24 24"><path d="M15.2 2.5a5.9 5.9 0 0 0-5.6 7.9L2.8 17.2V21h4.1l1.4-1.4v-2.1h2.1l1.2-1.2v-1.6l1.2-1.2a5.9 5.9 0 1 0 2.4-11Zm1.5 6a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Z"/></svg>
-              <div><b>EXIT KEY</b><span>North gate</span></div>
-            </div>
-          </div>
-
-          <div id="status-cluster">
-            <div id="stamina-wrap" aria-label="Stamina">
-              <span class="stamina-label">STAMINA</span>
-              <div id="stamina-bar"><i id="stamina-fill"></i></div>
-              <span id="stance-label">STANDING</span>
-            </div>
-            <div id="heartbeat" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M2 12h4l2.2-6 3.6 12 2.6-8 1.8 3H22"/></svg>
-              <span>IT'S CLOSE</span>
-            </div>
-          </div>
-
-          <div id="crosshair"></div>
-
-          <div id="prompt" role="status">
-            <span id="prompt-key">E</span>
-            <div class="prompt-copy">
-              <span id="prompt-text">Interact</span>
-              <span id="prompt-sub"></span>
-            </div>
-            <div id="hold-bar"><i id="hold-fill"></i></div>
-          </div>
-
-          <div id="toast-stack" aria-live="polite"></div>
-
-          <div id="controls-bar" role="group" aria-label="Game controls">
-            <button class="ctrl-btn" data-action="sprint" type="button" aria-label="Sprint">
-              <svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.2h5.2L8.7 22l9.8-12.6h-5.6L13.5 2Z"/></svg>
-              <span class="ctrl-label">Sprint</span>
-              <span class="ctrl-key">SHIFT</span>
-            </button>
-            <button class="ctrl-btn" data-action="jump" type="button" aria-label="Jump">
-              <svg viewBox="0 0 24 24"><path d="M12 3 5 11h4.2v4.5h5.6V11H19L12 3Zm-5.5 15.5h11V21h-11v-2.5Z"/></svg>
-              <span class="ctrl-label">Jump</span>
-              <span class="ctrl-key">SPACE</span>
-            </button>
-            <button class="ctrl-btn active" data-action="flashlight" type="button" aria-label="Toggle flashlight">
-              <svg viewBox="0 0 24 24"><path d="M9 2h6l1.2 4.2c.2.7.6 1.3 1.2 1.8l.6.6c.6.6 1 1.4 1 2.3V13h-4v9h-6v-9H5v-2.1c0-.9.4-1.7 1-2.3l.6-.6c.6-.5 1-1.1 1.2-1.8L9 2Zm1.5 13v5h3v-5h-3Z"/></svg>
-              <span class="ctrl-label">Flashlight</span>
-              <span class="ctrl-key">F</span>
-            </button>
-            <button class="ctrl-btn" data-action="crouch" type="button" aria-label="Toggle crouch">
-              <svg viewBox="0 0 24 24"><path d="M12 3.2a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM7.2 9h6.2c1.2 0 2.2.8 2.5 1.9l1.1 4.2-2.6.8-1-3.1-1.3 4.7 3.4 2.2-1.4 2.2-4.8-3.1 1.3-5.2H8L6.3 18 4 17.2 7.2 9Z"/></svg>
-              <span class="ctrl-label">Crouch</span>
-              <span class="ctrl-key">C</span>
-            </button>
-            <button class="ctrl-btn" data-action="pause" type="button" aria-label="Pause game">
-              <svg viewBox="0 0 24 24"><path d="M6.5 5H10v14H6.5V5Zm7.5 0h3.5v14H14V5Z"/></svg>
-              <span class="ctrl-label">Pause</span>
-              <span class="ctrl-key">ESC</span>
-            </button>
-          </div>
-
-          <div id="touch-ui" aria-hidden="true">
-            <div id="joystick"><div id="joystick-knob"></div></div>
-            <button id="touch-interact" type="button" aria-label="Interact"><span>E</span><small>USE</small></button>
-          </div>
-        </div>
-
-        <div id="hide-overlay" aria-hidden="true">
-          <div class="hide-slat top"></div>
-          <div class="hide-slat bottom"></div>
-          <div class="hide-frame left"></div>
-          <div class="hide-frame right"></div>
-          <div id="hide-copy"><b>HIDDEN</b><span>Hold still. Press E to slip out.</span></div>
-        </div>
+    <section id="title-screen" class="screen active">
+      <div class="title-top"><span class="brand-mark">◉</span> NIGHT SHIFT STORIES <span class="top-rule"></span> 01 / 03</div>
+      <div class="title-copy">
+        <p class="eyebrow"><i></i> A FIRST-PERSON SURVIVAL HORROR</p>
+        <h1>AFTER<br><em>HOURS</em></h1>
+        <p class="subtitle">The mall closed at midnight.<br>Something else stayed.</p>
+        <button id="start-button" class="primary-button"><span>ENTER THE MALL</span><b>↗</b></button>
+        <p class="microcopy">HEADPHONES RECOMMENDED · 15–20 MIN</p>
       </div>
+      <div class="title-footer"><span>MALL OF THE HOLLOW</span><span>EST. 1987&nbsp; · &nbsp;STILL OPEN</span></div>
+      <div class="title-side-note">NO EXIT<br>AFTER DARK</div>
+    </section>
 
-      <!-- ============================ TITLE ============================ -->
-      <section id="title-screen" class="screen">
-        <div class="title-inner">
-          <div class="title-main">
-            <div class="title-kicker"><span class="pulse-dot"></span> MERIDIAN MALL · 11:47 PM · CLOSED SINCE 2019</div>
-            <h1 class="game-title"><span>AFTER</span><span class="title-accent">HOURS</span></h1>
-            <p class="title-tagline">The shutters are down. The lights are dying. <em>Something</em> is still doing its rounds.</p>
-            <p class="title-blurb">You broke into the abandoned Meridian Mall for the archive. The door sealed behind you. Find the keys, restore the power, take the exit key — and get out before the night watchman finds you.</p>
-            <div class="title-cta">
-              <button id="start-btn" class="primary-btn" type="button">
-                <span>ENTER THE MALL</span>
-                <svg viewBox="0 0 24 24"><path d="M5 11h10.2l-4.1-4.1L12.6 5.4 19.2 12l-6.6 6.6-1.5-1.5 4.1-4.1H5v-2Z"/></svg>
-              </button>
-              <span class="title-note">HEADPHONES RECOMMENDED · DESKTOP &amp; MOBILE</span>
-            </div>
-          </div>
-          <aside class="title-side">
-            <div class="log-card">
-              <div class="log-head"><span>SURVIVAL LOG</span><span>#11-09</span></div>
-              <ol>
-                <li><b>01</b><div><strong>Find the Brass Key</strong><span>Food Court, east wing. It unlocks the Stockroom.</span></div></li>
-                <li><b>02</b><div><strong>Restore the power</strong><span>Take the fuse from the Stockroom to the fuse box.</span></div></li>
-                <li><b>03</b><div><strong>Take the Exit Key</strong><span>Security Office. The shutter needs power.</span></div></li>
-                <li><b>04</b><div><strong>Run for the North Exit</strong><span>Cut the chain before it reaches you.</span></div></li>
-              </ol>
-              <div class="log-foot">
-                <span class="tag">IT HEARS SPRINTING</span>
-                <span class="tag">LIGHT DRAWS IT CLOSER</span>
-                <span class="tag">HIDE TO BREAK SIGHT</span>
-              </div>
-            </div>
-          </aside>
-        </div>
-        <div class="title-footer">
-          <span><kbd>WASD</kbd> move</span><span><kbd>MOUSE</kbd> look</span><span><kbd>SHIFT</kbd> sprint</span><span><kbd>SPACE</kbd> jump</span><span><kbd>F</kbd> flashlight</span><span><kbd>C</kbd> crouch</span><span><kbd>E</kbd> interact</span><span><kbd>ESC</kbd> pause</span>
-        </div>
-      </section>
+    <section id="pause-screen" class="screen overlay-screen">
+      <div class="modal-card"><p class="eyebrow"><i></i> THE MALL IS WAITING</p><h2>PAUSED</h2><p>Catch your breath. It can still hear you.</p><button id="resume-button" class="primary-button"><span>BACK INSIDE</span><b>↗</b></button><button id="restart-button" class="text-button">RESTART NIGHT</button></div>
+    </section>
 
-      <!-- ============================ PAUSE ============================ -->
-      <section id="pause-screen" class="screen overlay hidden" aria-hidden="true">
-        <div class="overlay-card">
-          <div class="overlay-kicker">GAME PAUSED</div>
-          <h2>HOLD YOUR BREATH</h2>
-          <p class="overlay-sub">It is still out there, wandering the concourse. Take a moment.</p>
-          <div class="overlay-actions">
-            <button id="resume-btn" class="primary-btn" type="button"><span>RESUME</span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
-            <button id="restart-pause-btn" class="ghost-btn" type="button">RESTART RUN</button>
-          </div>
-          <div class="controls-grid">
-            <div><kbd>W A S D</kbd><span>Move</span></div>
-            <div><kbd>SHIFT</kbd><span>Sprint (loud)</span></div>
-            <div><kbd>SPACE</kbd><span>Jump</span></div>
-            <div><kbd>F</kbd><span>Flashlight</span></div>
-            <div><kbd>C</kbd><span>Crouch (quiet)</span></div>
-            <div><kbd>E</kbd><span>Interact / Hide</span></div>
-            <div><kbd>ESC / P</kbd><span>Pause</span></div>
-            <div><kbd>M</kbd><span>Mute</span></div>
-          </div>
-          <p class="overlay-tip"><b>Tip:</b> Crouching muffles footsteps, but slows you down. Lockers and clothing racks hide you from sight — unless it watches you climb in.</p>
-        </div>
-      </section>
+    <section id="death-screen" class="screen overlay-screen">
+      <div class="modal-card death-card"><p class="eyebrow"><i></i> SHIFT TERMINATED</p><h2>IT FOUND<br><em>YOU.</em></h2><p>The mall keeps what it catches.</p><button id="retry-button" class="primary-button"><span>TRY AGAIN</span><b>↗</b></button></div>
+    </section>
 
-      <!-- ============================ DEATH ============================ -->
-      <section id="death-screen" class="screen overlay hidden" aria-hidden="true">
-        <div class="overlay-card death-card">
-          <div class="overlay-kicker">NIGHT WATCH · REPORT #11-09</div>
-          <h2>FOUND<span>YOU</span></h2>
-          <p id="death-line" class="overlay-sub">It heard you before it saw you. Meridian Mall keeps what it catches.</p>
-          <div class="overlay-actions">
-            <button id="retry-btn" class="primary-btn danger" type="button"><span>TRY AGAIN</span><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></button>
-          </div>
-          <p class="overlay-tip"><b>Next time:</b> break line of sight, crouch, and slip into a locker or clothing rack. It cannot see you inside — but it can hear the door.</p>
-        </div>
-      </section>
-
-      <!-- ============================= WIN ============================= -->
-      <section id="win-screen" class="screen overlay hidden" aria-hidden="true">
-        <div class="overlay-card win-card">
-          <div class="overlay-kicker">NORTH EXIT · 12:0? AM</div>
-          <h2>YOU MADE IT <span>OUT</span></h2>
-          <p class="overlay-sub">Cold air. Empty parking lot. Behind you, something hits the inside of the glass — once — and then stops.</p>
-          <div class="win-stats">
-            <div><span>TIME INSIDE</span><b id="win-time">00:00</b></div>
-            <div><span>HIDING SPOTS USED</span><b id="win-hides">0</b></div>
-            <div><span>TIMES SPOTTED</span><b id="win-spotted">0</b></div>
-          </div>
-          <div class="overlay-actions">
-            <button id="again-btn" class="primary-btn" type="button"><span>PLAY AGAIN</span><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></button>
-          </div>
-          <p class="overlay-tip">Meridian Mall is still standing. It is still waiting. Try a faster run — or a quieter one.</p>
-        </div>
-      </section>
-
-      <div id="jump-fx" aria-hidden="true"></div>
-      <div id="loading"><div class="loading-mark">M</div><span>OPENING THE MALL…</span></div>
+    <div id="hud" class="hud hidden">
+      <div class="hud-top"><div class="chapter"><span class="chapter-dot"></span><span>THE HOLLOW / 01:47 AM</span></div><button id="pause-button" class="pause-button" aria-label="Pause">Ⅱ</button></div>
+      <div class="objective-panel"><div class="objective-label">YOUR WAY OUT <span id="objective-count">01 / 04</span></div><div id="objective-text">Find the maintenance key</div><div class="objective-progress"><span id="objective-progress"></span></div></div>
+      <div id="toast" class="toast"></div>
+      <div id="interact-prompt" class="interact-prompt"><kbd>E</kbd><span id="prompt-text">INTERACT</span></div>
+      <div class="reticle"><i></i><i></i><i></i><i></i></div>
+      <div class="bottom-left"><div class="status-line"><span class="status-icon">◈</span><span id="status-text">THE AIR IS STILL</span></div><div class="noise-meter"><span id="noise-fill"></span></div></div>
+      <div class="bottom-right"><div class="flashlight-readout"><span class="flash-icon">◉</span><span>LIGHT</span><span id="battery">100%</span></div><div class="battery-track"><span id="battery-fill"></span></div></div>
+      <div class="danger-flash"></div>
     </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="move-pad" class="move-pad"><div class="pad-ring"><div id="pad-thumb"></div></div><span>MOVE</span></div>
+      <div id="look-pad" class="look-pad"></div>
+      <div class="mobile-actions"><button id="mobile-use" aria-label="Interact">USE</button><button id="mobile-light" aria-label="Flashlight">◉</button><button id="mobile-crouch" aria-label="Crouch">↓</button><button id="mobile-jump" aria-label="Jump">↑</button><button id="mobile-sprint" aria-label="Sprint">»</button></div>
+    </div>
+
+    <div id="loading" class="loading"><span class="loader-dot"></span> OPENING THE GATES</div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
 </html>
