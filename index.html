@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#080a0d" />
+  <title>AFTER HOURS — Northgate Mall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world"></canvas>
+    <div class="grain"></div>
+    <div id="vignette"></div>
+
+    <section id="title-screen" class="screen">
+      <div class="title-top"><span class="record-dot"></span> NORTHGATE SHOPPING CENTRE <span class="thin">· EST. 1987</span></div>
+      <div class="title-content">
+        <div class="eyebrow">A FIRST-PERSON SURVIVAL EXPERIENCE</div>
+        <h1>AFTER<span>HOURS</span></h1>
+        <div class="title-rule"><i></i><span>THE MALL ISN'T EMPTY</span><i></i></div>
+        <p class="intro">The power is failing. The gates are sealed.<br>Find what you need. Don't let it find you.</p>
+        <button id="start-button" class="primary-btn"><span>ENTER THE MALL</span><b>↗</b></button>
+        <div class="title-foot"><span>WASD MOVE</span><span>·</span><span>MOUSE LOOK</span><span>·</span><span>KEEP QUIET</span></div>
+      </div>
+      <div class="title-bottom"><span>CASE FILE 07—19</span><span>11:47 PM <b>///</b> POWER 18%</span></div>
+    </section>
+
+    <section id="hud" class="hidden" aria-live="polite">
+      <header class="hud-top">
+        <div class="brand"><span class="record-dot"></span> NORTHGATE <small>AFTER HOURS</small></div>
+        <div class="timebox"><span>LOCAL TIME</span><b id="clock">11:47 PM</b></div>
+        <div class="threat"><span class="threat-label">THREAT</span><div class="threat-bars"><i></i><i></i><i></i><i></i><i></i></div><span id="threat-state">DORMANT</span></div>
+      </header>
+      <div class="objective-panel"><span class="panel-kicker">CURRENT OBJECTIVE</span><strong id="objective">Find the Security Office Key</strong><div class="objective-progress"><span id="progress-label">0 / 3 ITEMS</span><span class="progress-track"><i id="progress-fill"></i></span></div></div>
+      <div id="item-list" class="item-list"><div class="item-chip" id="chip-key"><span class="item-icon">⌑</span> SECURITY KEY</div><div class="item-chip" id="chip-fuse"><span class="item-icon">ϟ</span> FUSE</div><div class="item-chip" id="chip-pass"><span class="item-icon">▤</span> EXIT PASS</div></div>
+      <div class="crosshair"><i></i><i></i></div>
+      <div id="prompt" class="prompt hidden"><kbd>E</kbd><span id="prompt-text">INTERACT</span></div>
+      <div id="notice" class="notice hidden"></div>
+      <div id="hide-indicator" class="hide-indicator hidden"><span class="hide-eye">◉</span> HIDDEN <small>HOLD YOUR BREATH</small></div>
+      <div id="danger-overlay" class="danger-overlay"></div>
+      <div class="bottom-left"><div class="stamina-label">STAMINA</div><div class="stamina-track"><i id="stamina-fill"></i></div><div class="whisper" id="whisper">SOMETHING MOVES IN THE DARK</div></div>
+      <div class="bottom-right"><div class="battery"><span>▰</span><div><b>FLASHLIGHT</b><small id="battery-label">CHARGE 82%</small></div><i id="battery-fill"></i></div><div class="controls-hint"><kbd>SHIFT</kbd> SPRINT &nbsp; <kbd>CTRL</kbd> CROUCH &nbsp; <kbd>F</kbd> LIGHT &nbsp; <kbd>SPACE</kbd> JUMP</div></div>
+      <button id="pause-button" class="pause-button" aria-label="Pause">Ⅱ</button>
+      <div class="touch-controls" id="touch-controls">
+        <div class="move-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
+        <div class="touch-actions"><button data-action="crouch">CROUCH</button><button data-action="jump">JUMP</button><button data-action="sprint">SPRINT</button><button data-action="flashlight">LIGHT</button></div>
+        <button id="touch-interact" class="touch-interact">E</button>
+      </div>
+      <div class="look-hint" id="look-hint">CLICK TO LOOK AROUND</div>
+    </section>
+
+    <section id="pause-screen" class="screen hidden">
+      <div class="modal-card"><div class="eyebrow">NORTHGATE · 11:47 PM</div><h2>TAKE A BREATH.</h2><p>The dark is still waiting.</p><button id="resume-button" class="primary-btn"><span>BACK TO IT</span><b>↗</b></button><div class="pause-controls">WASD MOVE · MOUSE LOOK · E INTERACT<br>SHIFT SPRINT · CTRL CROUCH · F FLASHLIGHT · SPACE JUMP</div></div>
+    </section>
+    <section id="end-screen" class="screen hidden"><div class="modal-card"><div class="eyebrow" id="end-eyebrow">CASE CLOSED</div><h2 id="end-title">YOU MADE IT OUT.</h2><p id="end-copy">Somewhere behind you, something is still walking.</p><button id="restart-button" class="primary-btn"><span>PLAY AGAIN</span><b>↗</b></button></div></section>
+    <div id="mobile-look" aria-label="Look around"></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
